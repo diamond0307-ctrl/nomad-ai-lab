@@ -1,4 +1,4 @@
-# NOMAD AI LAB
+# L.A.B +　AI×仕事の実践講座　1月ミニLP
 
 Cloudflare Pages deployment of the LP previously hosted at
 https://ai-web-creator.netlify.app/.
@@ -17,7 +17,7 @@ npm run preview
 ```
 
 Vite builds React and the prerender script generates the initial HTML.
-`public/` and `output/` preserve the original published static asset paths.
+The January 2027 edition serves `public/january/` only. Previous campaign assets remain in the source tree.
 Only `dist/` is uploaded. There is no Worker script, server function, database,
 or runtime secret. Unknown paths return 404; this LP has no client-side path router.
 
@@ -60,7 +60,7 @@ Pages' default single-page-app fallback. No redirect or tracking logic is change
 
 ## Preserved attribution
 
-All seven LINE CTAs use the existing centralized handler:
+The hero, scrolling mobile and final LINE CTAs use the existing centralized handler:
 
 | Landing parameters | Route | Destination |
 | --- | --- | --- |

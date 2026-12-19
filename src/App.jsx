@@ -1,68 +1,78 @@
-import { useRef } from 'react'
-import parse, { attributesToProps, domToReact } from 'html-react-parser'
-import { motion, useInView, useReducedMotion } from 'motion/react'
-import content from './content.html?raw'
-import HeroSection from './HeroSection.jsx'
+import HeroSection, { Schedule, LineLink, StickyLink } from './HeroSection.jsx'
 import InterviewSection from './InterviewSection.jsx'
 import { DEFAULT_LINE_ATTRIBUTION } from './line-routing.js'
+import { sessions } from './event.js'
 import './motion-lp.css'
+import './mobile.css'
 
-function Reveal({ rootRef, children, as = 'div', delay = 0, variant = 'shell', ...props }) {
-  const ref = useRef(null)
-  const visible = useInView(ref, { root: rootRef, amount: 0.25, once: true })
-  const reduceMotion = useReducedMotion()
-  const Element = motion[as]
-  const movement = variant === 'card'
-    ? { opacity: [0.12, 1], x: [delay % .12 ? 70 : -70, 0], scale: [.88, 1] }
-    : { opacity: [0.28, 1], y: [46, 0] }
+const audience = [
+  'AIを試したけれど、仕事に活かせていない',
+  '情報が多すぎて、何から始めるか迷う',
+  '現場で使える手順をまとめて知りたい'
+]
 
-  return (
-    <Element
-      {...props}
-      ref={ref}
-      animate={visible && !reduceMotion ? movement : undefined}
-      transition={{ duration: 0.75, delay, ease: [0.16, 1, .3, 1] }}
-    >
-      {children}
-    </Element>
-  )
+const faq = [
+  ['本当に無料ですか？', 'はい、3日間とも参加費は無料です。公式LINEで視聴URLをお届けします。初めて友だち追加する方は、届いた質問にお答えください。'],
+  ['初心者でもついていけますか？', 'はい。AIの基本から始めます。これから仕事に取り入れたい方も、安心してご参加ください。'],
+  ['参加できない日がある場合は？', '各回とも当日のライブ配信限定です。後日ご覧いただけるアーカイブ配信はありません。']
+]
+
+function Outline() {
+  return <div className="outline">
+    <section aria-labelledby="audience-title">
+      <h2 id="audience-title">こんな状態から一歩進みたい方へ</h2>
+      <ul className="audience">
+        {audience.map(text => <li key={text}>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none">
+            <path d="m2.5 10 5 5 10-11" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          {text}
+        </li>)}
+      </ul>
+      <p className="principle">難しい専門用語は使わず、明日からの仕事に<wbr/>AIを取り入れる手順を3日間で整理します。</p>
+    </section>
+    <section className="program" aria-labelledby="program-title">
+      <h2 id="program-title">3夜連続LIVEでお届けすること</h2>
+      <ol>
+        {sessions.map(({ day, weekday, theme }) => <li key={day}>
+          <span className="date">1/{day}<span className="weekday">{weekday}</span></span>
+          <span>{theme}</span>
+        </li>)}
+      </ol>
+    </section>
+  </div>
 }
 
-export default function App({ lineAttribution = DEFAULT_LINE_ATTRIBUTION }) {
-  const scrollRef = useRef(null)
+function Join({ route }) {
+  return <section className="join" id="section-13" aria-labelledby="join-title">
+    <h2 id="join-title">開催概要・よくあるご質問</h2>
+    <div className="join-inner">
+      <div className="facts">
+        <Schedule />
+        <p>オンラインLIVE配信　参加無料</p>
+      </div>
+      <div className="faq">
+        {faq.map(([question, answer]) => <details key={question} name="faq">
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>)}
+      </div>
+      <div className="action">
+        <LineLink route={route} />
+        <p>タップすると、LINEの友だち追加画面が開きます。</p>
+      </div>
+    </div>
+  </section>
+}
 
-  const options = {
-    replace(node) {
-      if (node.type !== 'tag') return undefined
-      const props = attributesToProps(node.attribs || {})
-      if (node.name === 'main' && props.className === 'swipe-container') {
-        return <main {...props} ref={scrollRef}>{domToReact(node.children, options)}</main>
-      }
-      if (node.name === 'section' && props.id === 'section-01') return <HeroSection id="section-01" scrollRef={scrollRef} lineAttribution={lineAttribution} />
-      if (node.name === 'section' && props.id === 'section-13') return <HeroSection id="section-13" scrollRef={scrollRef} lineAttribution={lineAttribution} final />
-      if (node.name === 'section' && props.id === 'section-11') return <InterviewSection kind="sns" scrollRef={scrollRef} />
-      if (node.name === 'section' && props.id === 'section-12') return <InterviewSection kind="design" scrollRef={scrollRef} />
-      if (node.name === 'a' && Object.prototype.hasOwnProperty.call(node.attribs || {}, 'data-line-cta')) {
-        return <a {...props} href={lineAttribution.lineUrl} data-traffic-route={lineAttribution.trafficRoute} data-line-destination={lineAttribution.lineDestination}>{domToReact(node.children, options)}</a>
-      }
-      if (node.name === 'div' && props.className?.split(' ').includes('section-shell')) {
-        return <Reveal {...props} rootRef={scrollRef}>{domToReact(node.children, options)}</Reveal>
-      }
-      const itemClass = props.className || ''
-      const isPainItem = node.name === 'li' && node.parent?.attribs?.class === 'pain-list'
-      const isCard = node.name === 'article' && /(?:learn-card|speaker-card|step-card|bonus-card)/.test(itemClass)
-      if (isPainItem || isCard) {
-        const siblings = node.parent?.children?.filter(child => child.type === 'tag' && child.name === node.name) || []
-        const delay = Math.min(siblings.indexOf(node) * 0.06, 0.24)
-        return <Reveal {...props} as={node.name} delay={delay} variant="card" rootRef={scrollRef}>{domToReact(node.children, options)}</Reveal>
-      }
-      if (node.name === 'img' && props.fetchpriority) {
-        props.fetchPriority = props.fetchpriority
-        delete props.fetchpriority
-        return <img {...props} />
-      }
-      return undefined
-    }
-  }
-  return parse(content, options)
+export default function App({ lineAttribution: route = DEFAULT_LINE_ATTRIBUTION }) {
+  return <main>
+    <HeroSection route={route} />
+    <div className="reading frame">
+      <Outline />
+      <InterviewSection />
+      <Join route={route}/>
+    </div>
+    <StickyLink route={route}/>
+  </main>
 }

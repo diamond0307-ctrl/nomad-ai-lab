@@ -20,7 +20,7 @@ export function buildLineClickPayload(attribution, sectionId = 'unknown') {
   return {
     ga4,
     meta: {
-      content_name: 'AI WORK BASIC LINE CTA',
+      content_name: 'L.A.B + AI×仕事の実践講座 LINE CTA',
       content_category: 'LINE',
       content_ids: [sectionId],
       traffic_route: attribution.trafficRoute,
