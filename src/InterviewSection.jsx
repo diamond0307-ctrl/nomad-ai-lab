@@ -7,7 +7,7 @@ const speakers = [
 
 export default function InterviewSection() {
   return <section className="speakers" aria-labelledby="teachers">
-    <h2 id="teachers">登壇講師</h2>
+    <div className="intro-teachers"><h2 id="teachers">登壇講師</h2><p className="voices">「AI、何から始める？」に<br/>仕事の実例でお答えします。</p></div>
     <div className="duo">
       {speakers.map(person => <article className={'teacher ' + person.image} key={person.image}>
         <div className="portrait">
@@ -18,6 +18,6 @@ export default function InterviewSection() {
         <p>{person.lines[0]}<br/>{person.lines[1]}</p>
       </article>)}
     </div>
-    <p className="voices">現場で実際に使っている方法をお話しします。</p>
+
   </section>
 }
